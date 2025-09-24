@@ -6,6 +6,7 @@ import { readFileSync } from 'fs';
 import { ConfigService } from '@nestjs/config';
 import { ConnectionNames } from '../../../databases/connection-names';
 import { DatabaseConnectionConfig } from '../../../environment/environment-types.interface';
+import * as path from 'path';
 
 @Injectable()
 export class MakeMigrationService {
@@ -14,10 +15,7 @@ export class MakeMigrationService {
     private config: ConfigService,
   ) {}
 
-  @Command({
-    command: 'migration:make',
-    describe: 'Generates migration stub',
-  })
+  @Command({ command: 'migration:make', describe: 'Generates migration stub' })
   public async generateStub(
     @Positional({
       name: 'name',
@@ -36,15 +34,29 @@ export class MakeMigrationService {
         'migration.stub',
       ),
     ).toString('utf-8');
-    const connectionConfig =
-      this.config.get<Record<ConnectionNames, DatabaseConnectionConfig>>(
-        'databases',
-      )[ConnectionNames.DefaultConnection];
+
+    // Use the same path pattern as your working migration service
+    const migrationDirectory = path.join(
+      process.cwd(),
+      'src',
+      'databases',
+      'migrations',
+    );
+
+    let migrationPath = path.join(migrationDirectory, '*.ts');
+    migrationPath = migrationPath.replace(/\\/g, '/'); // For Windows compatibility
+
     const umzug = new Umzug({
       migrations: {
-        glob: `${connectionConfig.migrationDirectory}/*.ts`,
+        glob: migrationPath,
+        resolve: ({ name, path: migrationFilePath, context }) => ({
+          name,
+          up: async () => {},
+          down: async () => {},
+        }),
       },
       create: {
+        folder: migrationDirectory, // Specify the target folder
         template: (filepath) => [[filepath, stubFileContents]],
       },
       logger: this.logger as any,
@@ -88,6 +100,16 @@ export class MakeMigrationService {
       }, new Array(6))
       .join('');
 
-    return umzug.create({ name: `${prefix}-${name}.ts`, prefix: 'NONE' });
+    try {
+      const result = await umzug.create({
+        name: `${prefix}-${name}.ts`,
+        prefix: 'NONE',
+      });
+      console.log(`Migration created: ${prefix}-${name}.ts`);
+      return result;
+    } catch (error) {
+      console.error('Failed to create migration:', error);
+      throw error;
+    }
   }
 }

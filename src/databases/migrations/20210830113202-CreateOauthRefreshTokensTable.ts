@@ -5,46 +5,29 @@ import { DataType } from 'sequelize-typescript';
 
 module.exports = {
   up: async (queryInterface: QueryInterface, Sequelize: Sequelize) => {
-    /**
-     * Add altering commands here.
-     *
-     * Example:
-     * await queryInterface.createTable('users', { id: Sequelize.INTEGER });
-     */
-
     await queryInterface.createTable('oauth_refresh_tokens', {
-      id: {
-        type: DataType.STRING(100),
-        primaryKey: true,
-        allowNull: false,
-      },
-      expires_at: {
-        type: DataType.DATE,
-        allowNull: true,
-        defaultValue: null,
-      },
+      id: { type: DataType.STRING(100), primaryKey: true, allowNull: false },
+      expires_at: { type: DataType.DATE, allowNull: true, defaultValue: null },
       access_token_id: {
-        type: DataType.STRING,
+        type: DataType.STRING(100), // Made length explicit to match oauth_access_tokens.id
         allowNull: false,
       },
       created_at: {
         type: DataType.DATE,
         allowNull: false,
-        defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP()'),
+        defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'), // Removed ()
       },
       updated_at: {
         type: DataType.DATE,
         allowNull: false,
-        defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP()'),
+        defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'), // Removed ()
       },
     });
 
     await queryInterface.addConstraint('oauth_refresh_tokens', {
       type: 'foreign key',
-      references: {
-        table: 'oauth_access_tokens',
-        field: 'id',
-      },
+      name: 'fk_oauth_refresh_tokens_access_token_id', // Added explicit constraint name
+      references: { table: 'oauth_access_tokens', field: 'id' },
       fields: ['access_token_id'],
       onDelete: 'CASCADE',
       onUpdate: 'NO ACTION',
@@ -52,12 +35,6 @@ module.exports = {
   },
 
   down: async (queryInterface: QueryInterface) => {
-    /**
-     * Add reverting commands here.
-     *
-     * Example:
-     * await queryInterface.dropTable('users');
-     */
     await queryInterface.dropTable('oauth_refresh_tokens');
   },
 };

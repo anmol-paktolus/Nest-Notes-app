@@ -72,7 +72,7 @@ describe('AccessTokenRepoService', () => {
 
     expect(await service.createBearerToken(accessToken)).toEqual(testContent);
     expect(signSpy).toHaveBeenCalledWith(Buffer.from(accessToken.id), {
-      algorithm: 'HS256',
+      algorithm: 'RS256',
     });
   });
 

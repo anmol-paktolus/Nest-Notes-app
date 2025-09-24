@@ -67,7 +67,7 @@ describe('RefreshTokenRepoService', () => {
 
     expect(await service.createBearerToken(refreshToken)).toEqual(testContent);
     expect(signSpy).toHaveBeenCalledWith(Buffer.from(refreshToken.id), {
-      algorithm: 'HS256',
+      algorithm: 'RS256',
     });
   });
 

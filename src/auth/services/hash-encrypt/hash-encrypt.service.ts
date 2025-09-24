@@ -4,21 +4,15 @@ import { createCipheriv, scrypt, createDecipheriv } from 'crypto';
 import { ConfigService } from '@nestjs/config';
 import { promisify } from 'util';
 import { Buffer } from 'buffer';
-
 @Injectable()
 export class HashEncryptService implements OnApplicationBootstrap {
   protected saltRounds = 10;
-
   private ivBuffer: Buffer;
-
   private key: Buffer;
-
   constructor(private configService: ConfigService) {}
-
   public async onApplicationBootstrap(): Promise<void> {
     await this.configureConfig();
   }
-
   /**
    * Compares value and hash and returns true if match
    * @param value
@@ -27,7 +21,6 @@ export class HashEncryptService implements OnApplicationBootstrap {
   public async checkHash(value: string, hash: string): Promise<boolean> {
     return compare(value, hash);
   }
-
   /**
    * Returns hashed equivalent
    * @param value
@@ -35,7 +28,6 @@ export class HashEncryptService implements OnApplicationBootstrap {
   public async createHash(value: string): Promise<string> {
     return hash(value, this.saltRounds);
   }
-
   /**
    * Encrypt content
    * @param token
@@ -46,7 +38,6 @@ export class HashEncryptService implements OnApplicationBootstrap {
     encryptedData += cipher.final('hex');
     return encryptedData;
   }
-
   /**
    * Decrypt token
    * @param token
@@ -57,7 +48,6 @@ export class HashEncryptService implements OnApplicationBootstrap {
     decryptData += decipher.final('utf8');
     return decryptData;
   }
-
   /**
    * Configure various buffer keys
    */

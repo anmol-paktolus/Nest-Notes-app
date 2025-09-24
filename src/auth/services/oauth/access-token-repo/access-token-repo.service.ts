@@ -106,7 +106,7 @@ export class AccessTokenRepoService {
     accessToken: AccessTokenModel,
   ): Promise<string> {
     return this.jwtService.signAsync(Buffer.from(accessToken.id), {
-      algorithm: 'HS256',
+      algorithm: 'RS256',
     });
   }
 }

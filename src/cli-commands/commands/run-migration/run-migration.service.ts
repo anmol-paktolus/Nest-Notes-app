@@ -2,10 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Command } from 'nestjs-command';
 import { ConnectionNames } from '../../../databases/connection-names';
 import { DatabaseConnectionConfig } from '../../../environment/environment-types.interface';
-import { SequelizeStorage, Umzug } from 'umzug';
+import { MigrationMeta, SequelizeStorage, Umzug } from 'umzug';
 import { ConfigService } from '@nestjs/config';
 import { InjectConnection } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize';
+import * as path from 'path';
 
 @Injectable()
 export class RunMigrationService {
@@ -27,19 +28,31 @@ export class RunMigrationService {
         'databases',
       )[connectionName];
 
+    let migrationPath = path.join(
+      process.cwd(),
+      'src',
+      'databases',
+      'migrations',
+      '*.ts',
+    );
+
+    migrationPath = migrationPath.replace(/\\/g, '/'); // For Windows compatibility
+    console.log('Using migration path: ', migrationPath);
+
     const umzug = new Umzug({
       migrations: {
-        glob: `${connectionConfig.migrationDirectory}/*.ts`,
-        resolve: ({ name, path, context }) => {
+        glob: migrationPath,
+        resolve: ({ name, path: p, context }) => {
           // const migration = (require as any)(path);
+          console.log('Importing migration file: ', p);
           return {
             name,
             up: async () =>
-              import(path).then((migration) =>
+              import(p).then((migration) =>
                 migration.up(context, this.connection.Sequelize),
               ),
             down: async () =>
-              import(path).then((migration) =>
+              import(p).then((migration) =>
                 migration.down(context, this.connection.Sequelize),
               ),
           };
@@ -49,6 +62,16 @@ export class RunMigrationService {
       storage: new SequelizeStorage({ sequelize: this.connection }),
       logger: this.logger as any,
     });
-    return umzug.up();
+    try {
+      const migrationMeta: MigrationMeta[] = await umzug.up();
+      if (migrationMeta.length === 0) {
+        console.log('No migrations were applied, database is up to date.');
+      } else {
+        console.log('Applied migrations:');
+        migrationMeta.forEach((mig) => console.log(mig.name));
+      }
+    } catch (error) {
+      console.error('Migration failed: ', error);
+    }
   }
 }

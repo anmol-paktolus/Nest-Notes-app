@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { JwtModuleOptions, JwtOptionsFactory } from '@nestjs/jwt';
+import {
+  JwtModuleOptions,
+  JwtOptionsFactory,
+  JwtSecretRequestType,
+} from '@nestjs/jwt';
 import { promises as fsPromises, constants as fsConstants } from 'fs';
 import { join } from 'node:path';
 import { Buffer } from 'buffer';
 import { cwd } from 'node:process';
-
 @Injectable()
 export class JwtTokenManagerService implements JwtOptionsFactory {
   /**
@@ -16,7 +19,6 @@ export class JwtTokenManagerService implements JwtOptionsFactory {
       privateKey: await this.privateKey(),
     };
   }
-
   /**
    * Returns key path for the file
    * @param fileName
@@ -24,7 +26,6 @@ export class JwtTokenManagerService implements JwtOptionsFactory {
   public keyPath(fileName: string): string {
     return join(cwd(), 'storage', fileName);
   }
-
   /**
    * Creates empty content file if not exists
    * @param file
@@ -37,10 +38,8 @@ export class JwtTokenManagerService implements JwtOptionsFactory {
     } catch {
       await fsPromises.writeFile(file, '');
     }
-
     return result;
   }
-
   /**
    * Returns public key content as buffer
    */
@@ -49,7 +48,6 @@ export class JwtTokenManagerService implements JwtOptionsFactory {
     await this.createFileIfNotExists(filePath);
     return fsPromises.readFile(filePath);
   }
-
   /**
    * Returns private key content as buffer
    */

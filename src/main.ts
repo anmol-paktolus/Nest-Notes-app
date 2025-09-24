@@ -106,7 +106,7 @@ async function clusterStart() {
  */
 function setupApiDocumentation(app: INestApplication) {
   const options = new DocumentBuilder()
-    .setTitle('Api for {CHANGE TEMPLATE NAME}')
+    .setTitle('Api for Notes Application')
     .setVersion('1.0')
     .addBearerAuth({
       type: 'http',

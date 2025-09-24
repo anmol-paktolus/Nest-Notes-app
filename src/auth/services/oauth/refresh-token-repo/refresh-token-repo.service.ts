@@ -119,7 +119,7 @@ export class RefreshTokenRepoService {
     refreshToken: RefreshTokenModel,
   ): Promise<string> {
     return this.jwtService.signAsync(Buffer.from(refreshToken.id), {
-      algorithm: 'HS256',
+      algorithm: 'RS256',
     });
   }
 }

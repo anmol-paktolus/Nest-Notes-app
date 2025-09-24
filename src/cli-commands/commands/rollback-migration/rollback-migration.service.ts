@@ -6,6 +6,7 @@ import { SequelizeStorage, Umzug } from 'umzug';
 import { ConfigService } from '@nestjs/config';
 import { InjectConnection } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize';
+import * as path from 'path'; // Use * as path import
 
 @Injectable()
 export class RollbackMigrationService {
@@ -36,19 +37,29 @@ export class RollbackMigrationService {
         'databases',
       )[connectionName];
 
+    let migrationPath = path.join(
+      process.cwd(),
+      'src',
+      'databases',
+      'migrations',
+      '*.ts',
+    );
+
+    migrationPath = migrationPath.replace(/\\/g, '/'); // For Windows compatibility
+
     const umzug = new Umzug({
       migrations: {
-        glob: `${connectionConfig.migrationDirectory}/*.ts`,
-        resolve: ({ name, path, context }) => {
+        glob: migrationPath,
+        resolve: ({ name, path: migrationFilePath, context }) => {
           return {
             name,
             up: async () =>
-              import(path).then((migration) =>
-                migration.up(context, this.connection.Sequelize),
+              import(migrationFilePath).then(
+                (migration) => migration.up(context, Sequelize), // Fixed: use Sequelize class
               ),
             down: async () =>
-              import(path).then((migration) =>
-                migration.down(context, this.connection.Sequelize),
+              import(migrationFilePath).then(
+                (migration) => migration.down(context, Sequelize), // Fixed: use Sequelize class
               ),
           };
         },
@@ -57,6 +68,21 @@ export class RollbackMigrationService {
       storage: new SequelizeStorage({ sequelize: this.connection }),
       logger: this.logger as any,
     });
-    return umzug.down({ step: typeof till === 'number' ? till : 1 });
+
+    try {
+      const result = await umzug.down({
+        step: typeof till === 'number' ? till : 1,
+      });
+      if (result.length === 0) {
+        console.log('No migrations to rollback.');
+      } else {
+        console.log('Rolled back migrations:');
+        result.forEach((mig) => console.log(`- ${mig.name}`));
+      }
+      return result;
+    } catch (error) {
+      console.error('Rollback failed:', error);
+      throw error;
+    }
   }
 }

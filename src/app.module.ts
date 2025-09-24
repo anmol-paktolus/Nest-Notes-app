@@ -27,6 +27,8 @@ import { PaginateOverwriteModule } from './paginate-overwrite/paginate-overwrite
 import { UrlManagementModule } from './url-management/url-management.module';
 import { ClsModule } from 'nestjs-cls';
 import { Request, Response } from 'express';
+import { ProjectModule } from './project/project.module';
+import { NotesModule } from './notes/notes.module';
 
 @Module({
   imports: [
@@ -63,6 +65,8 @@ import { Request, Response } from 'express';
     UserModule,
     FileManagementModule,
     UrlManagementModule,
+    ProjectModule,
+    NotesModule,
   ],
   controllers: [AppController],
   providers: [

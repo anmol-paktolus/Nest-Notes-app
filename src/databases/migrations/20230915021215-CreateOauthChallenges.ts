@@ -1,3 +1,4 @@
+// Migration 5: OAuth Authorization Challenges Table
 'use strict';
 
 import { QueryInterface, Sequelize } from 'sequelize';
@@ -5,79 +6,52 @@ import { DataType } from 'sequelize-typescript';
 
 module.exports = {
   up: async (queryInterface: QueryInterface, Sequelize: Sequelize) => {
-    /**
-     * Add altering commands here.
-     *
-     * Example:
-     * await queryInterface.createTable('users', { id: Sequelize.INTEGER });
-     */
     await queryInterface.createTable('oauth_authorization_challenges', {
       id: {
         type: DataType.UUID,
-        defaultValue: DataType.UUIDV4,
+        defaultValue: Sequelize.Sequelize.literal('gen_random_uuid()'), // PostgreSQL UUID function
         allowNull: false,
         primaryKey: true,
       },
       user_id: {
-        type: DataType.BIGINT.UNSIGNED,
+        type: DataType.BIGINT, // Removed .UNSIGNED (not supported in PostgreSQL)
         allowNull: false,
       },
-      client_id: {
-        type: DataType.UUID,
-        allowNull: false,
-      },
-      challenge: {
-        type: DataType.TEXT,
-        allowNull: false,
-      },
-      algorithm: {
-        type: DataType.STRING,
-        allowNull: false,
-      },
+      client_id: { type: DataType.UUID, allowNull: false },
+      challenge: { type: DataType.TEXT, allowNull: false },
+      algorithm: { type: DataType.STRING, allowNull: false },
       created_at: {
         type: DataType.DATE,
         allowNull: false,
-        defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP()'),
+        defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'), // Removed ()
       },
       updated_at: {
         type: DataType.DATE,
         allowNull: false,
-        defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP()'),
+        defaultValue: Sequelize.Sequelize.literal('CURRENT_TIMESTAMP'), // Removed ()
       },
     });
 
     await queryInterface.addConstraint('oauth_authorization_challenges', {
       type: 'foreign key',
-      references: {
-        field: 'id',
-        table: 'users',
-      },
+      references: { field: 'id', table: 'users' },
       fields: ['user_id'],
-      name: 'user_id_users_id_fk',
+      name: 'fk_oauth_authorization_challenges_user_id', // Better constraint name
       onDelete: 'CASCADE',
       onUpdate: 'NO ACTION',
     });
 
     await queryInterface.addConstraint('oauth_authorization_challenges', {
       type: 'foreign key',
-      references: {
-        field: 'id',
-        table: 'oauth_clients',
-      },
+      references: { field: 'id', table: 'oauth_clients' },
       fields: ['client_id'],
-      name: 'client_id_oauth_clients_id_fk',
+      name: 'fk_oauth_authorization_challenges_client_id', // Better constraint name
       onDelete: 'CASCADE',
       onUpdate: 'NO ACTION',
     });
   },
 
   down: async (queryInterface: QueryInterface) => {
-    /**
-     * Add reverting commands here.
-     *
-     * Example:
-     * await queryInterface.dropTable('users');
-     */
     await queryInterface.dropTable('oauth_authorization_challenges');
   },
 };

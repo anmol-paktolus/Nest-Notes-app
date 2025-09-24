@@ -1,3 +1,4 @@
+import * as path from 'path';
 import { ConnectionNames } from '../../databases/connection-names';
 import {
   DatabaseConfig,
@@ -6,18 +7,16 @@ import {
 import { ReplicationOptions } from 'sequelize';
 
 export const databaseConfig = () => {
-  const config: DatabaseConfig = {
-    databases: {} as any,
-  };
+  const config: DatabaseConfig = { databases: {} as any };
 
   config.databases[ConnectionNames.DefaultConnection] = {
-    dialect: 'mysql',
+    dialect: 'postgres',
     name: ConnectionNames.DefaultConnection,
     host: process.env.DB_HOST,
     username: process.env.DB_USERNAME,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
-    port: !!process.env.DB_PORT ? parseFloat(process.env.DB_PORT) : 3306,
+    port: !!process.env.DB_PORT ? parseFloat(process.env.DB_PORT) : 5432,
     pool: {
       max: !!process.env.DB_POOL_CONNECTION_LIMIT
         ? parseFloat(process.env.DB_POOL_CONNECTION_LIMIT)
@@ -29,9 +28,10 @@ export const databaseConfig = () => {
     benchmark: process.env.DB_DEBUG === 'true',
     replication: readWriteClusterSettings(),
     models: [__dirname + '/../../databases/models/**'],
-    migrationDirectory: __dirname + '/../../databases/migrations',
+    // migrationDirectory: __dirname + '/../../databases/migrations',
     seedingDirectory: __dirname + '/../../databases/seeds',
   } as DatabaseConnectionConfig;
+
   return config;
 };
 
@@ -92,7 +92,7 @@ function readWriteClusterSettings(): ReplicationOptions | false {
           database: undefined,
           username: undefined,
           password: undefined,
-          port: 3306,
+          port: 5432,
         };
 
     setReadServerConfigValues(key, readServerConfig);
@@ -109,7 +109,7 @@ function readWriteClusterSettings(): ReplicationOptions | false {
       username: process.env.DB_USERNAME,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
-      port: !!process.env.DB_PORT ? parseFloat(process.env.DB_PORT) : 3306,
+      port: !!process.env.DB_PORT ? parseFloat(process.env.DB_PORT) : 5432,
     },
     read: Array.from(readServerMappings.values()),
   };
