@@ -14,7 +14,7 @@ import { UserModel } from '../user.model';
 export class AccessTokenModel extends DatesMapping<AccessTokenModel> {
   @PrimaryKey
   @Column
-  public declare id: string;
+  declare public id: string;
 
   @ForeignKey(() => ClientModel)
   @Column

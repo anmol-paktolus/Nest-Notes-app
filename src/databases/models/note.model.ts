@@ -1,4 +1,10 @@
-import { Column, DataType, ForeignKey, Table } from 'sequelize-typescript';
+import {
+  Column,
+  DataType,
+  DeletedAt,
+  ForeignKey,
+  Table,
+} from 'sequelize-typescript';
 import { BaseModel } from './base.model';
 import { ProjectModel } from './project.model';
 
@@ -13,4 +19,7 @@ export class NoteModel extends BaseModel<NoteModel> {
 
   @Column(DataType.STRING)
   public description: string | null;
+
+  @DeletedAt
+  public deleted_at: Date | null;
 }

@@ -15,7 +15,7 @@ export class ClientModel extends DatesMapping<ClientModel> {
   @Column({
     type: DataType.UUID,
   })
-  public declare id: string;
+  declare public id: string;
 
   @Column
   public name: string;

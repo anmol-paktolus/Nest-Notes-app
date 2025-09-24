@@ -16,7 +16,7 @@ export class AuthorizationChallengeModel extends DatesMapping<AuthorizationChall
   @PrimaryKey
   @Default(DataType.UUIDV4)
   @Column
-  public declare id: string;
+  declare public id: string;
 
   @ForeignKey(() => UserModel)
   @Column

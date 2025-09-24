@@ -1,7 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Command, Option } from 'nestjs-command';
-import { ConnectionNames } from '../../../databases/connection-names';
-import { DatabaseConnectionConfig } from '../../../environment/environment-types.interface';
 import { SequelizeStorage, Umzug } from 'umzug';
 import { ConfigService } from '@nestjs/config';
 import { InjectConnection } from '@nestjs/sequelize';
@@ -22,7 +20,6 @@ export class RollbackMigrationService {
       'Roll back last migration or till the migration point provided as till',
   })
   public async rollbackMigration(
-    connectionName: ConnectionNames = ConnectionNames.DefaultConnection,
     @Option({
       name: 'till',
       describe: 'Number of migrations to rollback',
@@ -32,11 +29,6 @@ export class RollbackMigrationService {
     })
     till?: number | undefined,
   ) {
-    const connectionConfig =
-      this.config.get<Record<ConnectionNames, DatabaseConnectionConfig>>(
-        'databases',
-      )[connectionName];
-
     let migrationPath = path.join(
       process.cwd(),
       'src',

@@ -1,7 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Command } from 'nestjs-command';
-import { ConnectionNames } from '../../../databases/connection-names';
-import { DatabaseConnectionConfig } from '../../../environment/environment-types.interface';
 import { MigrationMeta, SequelizeStorage, Umzug } from 'umzug';
 import { ConfigService } from '@nestjs/config';
 import { InjectConnection } from '@nestjs/sequelize';
@@ -20,13 +18,11 @@ export class RunMigrationService {
     command: 'migration:run',
     describe: 'Runs all pending migrations',
   })
-  public async runMigration(
-    connectionName: ConnectionNames = ConnectionNames.DefaultConnection,
-  ) {
-    const connectionConfig =
-      this.config.get<Record<ConnectionNames, DatabaseConnectionConfig>>(
-        'databases',
-      )[connectionName];
+  public async runMigration() {
+    // const connectionConfig =
+    //   this.config.get<Record<ConnectionNames, DatabaseConnectionConfig>>(
+    //     'databases',
+    //   )[connectionName];
 
     let migrationPath = path.join(
       process.cwd(),

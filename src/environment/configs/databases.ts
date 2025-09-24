@@ -1,4 +1,3 @@
-import * as path from 'path';
 import { ConnectionNames } from '../../databases/connection-names';
 import {
   DatabaseConfig,

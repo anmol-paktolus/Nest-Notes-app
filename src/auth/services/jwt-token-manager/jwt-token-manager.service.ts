@@ -1,9 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  JwtModuleOptions,
-  JwtOptionsFactory,
-  JwtSecretRequestType,
-} from '@nestjs/jwt';
+import { JwtModuleOptions, JwtOptionsFactory } from '@nestjs/jwt';
 import { promises as fsPromises, constants as fsConstants } from 'fs';
 import { join } from 'node:path';
 import { Buffer } from 'buffer';

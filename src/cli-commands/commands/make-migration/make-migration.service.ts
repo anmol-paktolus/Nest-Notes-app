@@ -4,8 +4,6 @@ import { join } from 'path';
 import { Umzug } from 'umzug';
 import { readFileSync } from 'fs';
 import { ConfigService } from '@nestjs/config';
-import { ConnectionNames } from '../../../databases/connection-names';
-import { DatabaseConnectionConfig } from '../../../environment/environment-types.interface';
 import * as path from 'path';
 
 @Injectable()
@@ -49,7 +47,7 @@ export class MakeMigrationService {
     const umzug = new Umzug({
       migrations: {
         glob: migrationPath,
-        resolve: ({ name, path: migrationFilePath, context }) => ({
+        resolve: ({ name }) => ({
           name,
           up: async () => {},
           down: async () => {},

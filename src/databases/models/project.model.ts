@@ -1,4 +1,10 @@
-import { Column, DataType, HasMany, Table } from 'sequelize-typescript';
+import {
+  Column,
+  DataType,
+  DeletedAt,
+  HasMany,
+  Table,
+} from 'sequelize-typescript';
 import { BaseModel } from './base.model';
 import { NoteModel } from './note.model';
 
@@ -30,4 +36,7 @@ export class ProjectModel extends BaseModel<ProjectModel> {
 
   @HasMany(() => NoteModel)
   public notes: NoteModel[];
+
+  @DeletedAt
+  public deleted_at: Date | null;
 }

@@ -42,7 +42,7 @@ import { UpdateProjectDto } from '../dtos/update-project.dto';
 @ApiTags('Project Management')
 @Controller('project')
 export class ProjectController {
-  constructor(private readonly projectService: ProjectRepoService) {}
+  constructor(private readonly projectRepoService: ProjectRepoService) {}
 
   @ResourceMap(ProjectResource)
   @UseInterceptors(TransactionInterceptor)
@@ -56,7 +56,7 @@ export class ProjectController {
     @Body() createProjectDto: CreateProjectDto,
     @ReqTransaction() transaction?: Transaction,
   ): Promise<ProjectModel> {
-    return this.projectService.create(createProjectDto, transaction);
+    return this.projectRepoService.create(createProjectDto, transaction);
   }
 
   @ResourceMap(ProjectPaginatedResource)
@@ -74,17 +74,30 @@ export class ProjectController {
   ): Promise<SequelizePagination<ProjectModel>> {
     if (isAll) {
       offset = (
-        await this.projectService.listing({ offset: 1, page: 1 }, transaction)
+        await this.projectRepoService.listing(
+          { offset: 1, page: 1 },
+          transaction,
+        )
       ).totalItems;
       page = 1;
     }
-    return await this.projectService.listing(
+    return await this.projectRepoService.listing(
       {
         offset,
         page,
       },
       transaction,
     );
+  }
+
+  @ResourceMap(ProjectResource)
+  @ApiResponse({ type: ProjectResource })
+  @ApiParam({ name: 'projectId', type: Number, required: true })
+  @Get(':projectId(\\d+)')
+  public async getOne(
+    @Param('projectId', MapToProjectPipe) project: ProjectModel,
+  ): Promise<ProjectModel> {
+    return project;
   }
 
   @ResourceMap(ProjectResource)
@@ -98,6 +111,10 @@ export class ProjectController {
     @ReqTransaction() transaction?: Transaction,
   ): Promise<ProjectModel> {
     console.log('Project', project);
-    return this.projectService.update(updateProjectDto, project, transaction);
+    return this.projectRepoService.update(
+      updateProjectDto,
+      project,
+      transaction,
+    );
   }
 }
