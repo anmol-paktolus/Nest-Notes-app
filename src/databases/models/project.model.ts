@@ -1,12 +1,5 @@
-import {
-  Column,
-  DataType,
-  DeletedAt,
-  HasMany,
-  Table,
-} from 'sequelize-typescript';
+import { Column, DataType, DeletedAt, Table } from 'sequelize-typescript';
 import { BaseModel } from './base.model';
-import { NoteModel } from './note.model';
 
 export enum ProjectStatus {
   ACTIVE = 'active',
@@ -33,9 +26,6 @@ export class ProjectModel extends BaseModel<ProjectModel> {
 
   @Column
   public status: ProjectStatus;
-
-  @HasMany(() => NoteModel)
-  public notes: NoteModel[];
 
   @DeletedAt
   public deleted_at: Date | null;
