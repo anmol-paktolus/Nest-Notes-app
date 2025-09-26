@@ -63,17 +63,33 @@ export class ProjectRepoService {
   }
 
   /**
-   * find the project by primary key
+   * find the project or fail
    * @param projectId
    * @param transaction
    * @returns
    */
-  public async findOne(
+  public async findOrFail(
     projectId: number,
     transaction?: Transaction,
   ): Promise<ProjectModel> {
     return this.projectModel.findByPk(projectId, {
       rejectOnEmpty: true,
+      transaction,
+    });
+  }
+
+  /**
+   * find the project by name
+   * @param projectId
+   * @param transaction
+   * @returns
+   */
+  public async findByName(
+    name: string,
+    transaction?: Transaction,
+  ): Promise<ProjectModel> {
+    return this.projectModel.findOne({
+      where: { project_name: name },
       transaction,
     });
   }

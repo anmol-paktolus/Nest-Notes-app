@@ -7,11 +7,15 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { IsUniqueProject } from '../validators/is-unique-project.validator';
+import { IsNotEmptyString } from '../../common/validators/non-empty-string.validator';
 
 export class CreateProjectDto {
   @ApiProperty()
   @IsNotEmpty()
   @IsString()
+  @IsUniqueProject()
+  @IsNotEmptyString()
   public project_name: string;
 
   @ApiProperty({ required: false, type: String })
